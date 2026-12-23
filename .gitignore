@@ -1,0 +1,34 @@
+# Secrets: never commit. Use .env.example for documented placeholders.
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyright/
+*.egg-info/
+build/
+dist/
+.coverage
+htmlcov/
+
+# Runtime data: per-run workspaces, checkpoints, audit logs, usage ledger
+runs/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Live model recordings are reviewed and sanitized before they move into evals/cassettes/
+recordings/
+
+# Editors and OS
+.vscode/settings.json
+.idea/
+Thumbs.db
+.DS_Store
