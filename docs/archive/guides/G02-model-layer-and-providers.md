@@ -1,5 +1,7 @@
 # G02: The model layer, providers, budgets and retries
 
+> **Archived 2026-12-29.** Reference only; the current plan is in `docs/06-roadmap.md`. See `docs/archive/README.md`.
+
 This guide covers how tool calling looks on the wire, how to abstract providers without leaking their quirks, and how to make every model call budgeted, rate-limited, retried safely and audited.
 
 As of 2026-12-23. Status: planned. Related tasks: T1.1-T1.5. See also: `03-providers-and-cost-control.md`, G06 (failure handling).

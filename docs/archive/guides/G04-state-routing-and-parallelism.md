@@ -1,5 +1,7 @@
 # G04: State, routing and parallelism in LangGraph
 
+> **Archived 2026-12-29.** Reference only; the current plan is in `docs/06-roadmap.md`. See `docs/archive/README.md`.
+
 This guide maps the orchestration principles from G01 onto LangGraph: typed state and reducers, the super-step execution model, conditional routing, runtime context, fan-out and fan-in with `Send`, and subgraphs.
 
 As of 2026-12-23 (LangGraph 1.3.6). Status: planned. Related tasks: T3.1-T3.5. See also: G01, G06.

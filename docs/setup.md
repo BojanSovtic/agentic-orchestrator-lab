@@ -1,97 +1,64 @@
 # Setup
 
-This document covers the planned environment and setup steps. Task T0.1 turns them into a working project.
+This document covers the planned environment. Session S1.1 turns it into a working project.
 
-As of 2026-12-23. Machine state checked that day: Windows 10, **no Python installed**, no uv, Docker Desktop 29.7.2, Node 22, git.
+As of 2026-12-29. Machine state: Windows 10, Python 3.12.10 (used by another project), **uv not installed**, Docker Desktop 29.7.2, Node 22, git.
 
 ## 1. Install uv (once)
 
 In PowerShell:
 
 ```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+winget install --id=astral-sh.uv -e
 ```
 
-Or `winget install --id=astral-sh.uv -e`. Open a new terminal, then:
+The alternative is the official install script: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`. Open a new terminal, then:
 
 ```powershell
 uv --version
 uv python install 3.13
 ```
 
-uv installs its own Python; you don't need the python.org installer. The Windows "python" Store alias (which printed "Python was not found") can stay. uv doesn't use it.
+uv keeps its own Python beside the installed 3.12. Neither affects the other.
 
-## 2. Create the project (T0.1, with Claude Code)
+## 2. Project (S1.1)
 
 ```powershell
-cd "C:\Users\Bojan Sovtic\Desktop\Projekti\My Projects\agentic-orchestrator-lab"
+cd <path to this repository>
 uv sync                 # creates .venv and installs locked dependencies
-uv run pytest           # default suite: no network, no Docker, no keys
+uv run pytest           # default tests: no network, no Docker, no keys
 uv run ruff check
 uv run pyright
 ```
 
-Planned `pyproject.toml` essentials (Claude Code writes the real file in T0.1):
+Planned `pyproject.toml` for S1.1. It has no runtime dependencies. Later stages add them one at a time (`02-technology-selection.md` section 3).
 
 ```toml
 [project]
 name = "orchestrator-lab"
+version = "0.1.0"
 requires-python = ">=3.13,<3.14"
-dependencies = [
-  "langgraph>=1.3",
-  "langgraph-checkpoint-sqlite>=3.2",
-  "pydantic>=2",
-  "pydantic-settings>=2",
-  "openai",
-  "mcp>=2.4",
-  "structlog",
-]
-
-[project.scripts]
-orchestrator = "orchestrator_lab.cli:main"
+dependencies = []
 
 [dependency-groups]
 dev = ["pytest", "ruff", "pyright"]
-
-[tool.pytest.ini_options]
-markers = [
-  "sandbox: needs Docker Desktop running",
-  "live: makes real model calls (needs API keys and quota)",
-]
-addopts = "-m 'not sandbox and not live'"
 ```
 
-## 3. Environment variables (Phase 1)
+The pytest markers `sandbox` (Stage 6) and `live` (Stage 7) are added when first needed, and are excluded by default.
 
-`.env.example` (committed) documents the variables; `.env` (git-ignored) holds the real values:
+## 3. Docker (Stage 6)
+
+Docker Desktop must be running for `-m sandbox` tests. If Docker isn't running, those steps fail closed. Nothing runs on the host instead. Check before S6.1 that Docker Desktop runs comfortably on this machine.
+
+## 4. Environment variables (Stage 7)
+
+`.env.example` (committed) documents the variables; `.env` (git-ignored) holds the real values. Only `settings.py` reads them. They are `SecretStr` and never enter run state, prompts, logs or recordings.
 
 ```dotenv
 GEMINI_API_KEY=<your key>
-GROQ_API_KEY=<your key>
-OPENROUTER_API_KEY=<optional>
 ORCH_LIVE_DAILY_CAP=80
 ```
-
-Only `settings.py` reads these. They are `SecretStr` and never enter graph state, prompts, logs or recordings.
-
-## 4. Docker (Phase 4)
-
-Docker Desktop must be running for `-m sandbox` tests and for live runs that execute tests. The sandbox image is built from `sandbox/Dockerfile` (T4.2). If Docker isn't running, those steps fail closed. Nothing runs on the host instead.
 
 ## 5. VS Code (optional)
 
 The Python and Pylance extensions use the same type checker as `pyright`. Select the interpreter at `.venv\Scripts\python.exe`.
-
-## 6. Everyday commands (after Phase 1)
-
-```powershell
-uv run pytest tests/unit/test_workspace.py      # one file
-uv run pytest -m sandbox                        # Docker tests
-uv run pytest -m live -k gemini                 # one live smoke test, deliberately
-uv run orchestrator run evals/tasks/add-discount.toml            # fake models
-uv run orchestrator run evals/tasks/add-discount.toml --live     # real models, budgeted
-uv run orchestrator approve <run_id> --gate apply
-uv run orchestrator resume <run_id>
-uv run orchestrator eval --replay
-uvx pip-audit                                   # dependency vulnerability check
-```

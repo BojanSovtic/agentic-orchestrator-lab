@@ -1,23 +1,27 @@
 # Progress
 
-Update at the end of every session (see `06-roadmap.md` section 5).
+Updated at the end of every session.
 
 ## Current state
 
-- **Phase:** 0 (not started)
-- **Last session:** 2026-12-23: planning documents created (architecture, backlog, guides). No code yet.
-- **Next step:** read `00-project-brief.md`, `01-architecture.md`, `06-roadmap.md`, `04-security-and-threat-model.md` and `guides/G01-orchestration-principles.md`. Then install uv and do T0.1 with prompt P-T0.1.
-- **Open questions:** none yet.
+- **Stage:** 1 (not started). No code exists yet.
+- **Last session:** 2026-12-29: architectural review, new learning model, eight-stage curriculum, four design flaws corrected in the docs.
+- **Next step:** S1.1, the agent loop (`07-backlog.md`). uv must be installed first; Claude will ask before installing it.
 
-## Before starting Phase 1 (verification checklist)
+## Open questions
 
-- [ ] Gemini free-tier limits for Flash-Lite and Flash, from your AI Studio dashboard (Google no longer publishes them)
-- [ ] Groq console: confirm the Free plan tab shows 100 RPD and 8K TPM for `openai/gpt-oss-120b`
-- [ ] Gemini and Groq keys can be created from Serbia (earlier research found no block but no official confirmation)
-- [ ] Read the "Unpaid Services" section of Google's Gemini API terms before sending any code
+- S2.1: check paths on each call, or use a prebuilt index? (ADR-012)
+- S6.2: does Docker Desktop run comfortably on this machine?
+- S7.2: current free-tier limits; can keys be created from the owner's country; do tool calls survive the provider's compatibility endpoint?
+- S7.2: read the "Unpaid Services" section of Google's Gemini API terms before sending any code.
+
+## Topics to revisit
+
+None yet. Wrong or partial answers to questions are noted here and never block progress.
 
 ## Log
 
-| Date | Task | Note |
+| Date | Item | Note |
 | --- | --- | --- |
 | 2026-12-23 | Planning | Project created as a sibling of Pet Adoption; docs, backlog and guides written; local git initialised |
+| 2026-12-29 | Review | Reviewed the plan and an earlier reference project; new ownership model and curriculum (ADR-008 to ADR-014); old guides, prompts, roadmap and backlog archived |

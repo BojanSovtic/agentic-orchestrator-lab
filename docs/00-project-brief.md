@@ -2,7 +2,7 @@
 
 This brief covers what we are building, why it is scoped the way it is, and what v1 contains.
 
-As of 2026-12-23.
+As of 2026-12-29. The concept is unchanged; the order of work, the scope and the way of working were revised (ADR-008 to ADR-010).
 
 ## 1. Starting point
 
@@ -26,9 +26,9 @@ As of 2026-12-23.
 | CrewAI roles, tasks, memory, code execution | Week 3 | Why a high-level role abstraction hides the orchestration you want to learn. Safe code execution |
 | LangGraph state, reducers, nodes, edges, super-steps, checkpointing (SQLite), tool nodes, worker-evaluator loop, LangSmith | Week 4 | Runtime context vs state, `Send` fan-out, subgraphs, `interrupt()` with idempotent side effects, crash recovery, retry layering, testing graphs deterministically |
 | AutoGen Core message passing, distributed runtime | Week 5 | Agent communication through typed contracts on a shared state, and its security implications (insecure inter-agent communication) |
-| MCP hosts, clients, servers, building a server, marketplace security warning | Week 6 | Writing a least-privilege MCP server with server-side enforcement, client-side capability policy, and attack tests against it |
+| MCP hosts, clients, servers, building a server, marketplace security warning | Week 6 | Least-privilege file tools, a capability policy, and attack tests against them. Our own MCP server is optional (O9) |
 
-The course gave breadth across five frameworks. This project gives depth in one, plus the engineering the course mostly skipped: security, testing, recovery, evaluation and cost control.
+The course gave breadth across five frameworks. This project gives depth by building the orchestration by hand first and then comparing it with LangGraph, plus the engineering the course mostly skipped: security, testing, recovery, evaluation and cost control.
 
 ## 2. The original concept, assessed critically
 
@@ -72,23 +72,23 @@ flowchart LR
 | **Human** | Person | Approves the plan (optional) and approves applying the patch | Sensitive and externally visible actions need a human. The human is the only source of approval |
 | **Reporter** | Code | Builds the final report from state and the audit log | A report used for audit must be factual. An LLM summary may be added but never replaces the facts |
 
-**Why there is no separate architecture agent.** It would read the same files as the planner and produce an overlapping opinion, doubling calls. Architecture concerns become a required section of the planner's output (risks, affected modules, compatibility). An optional later experiment (T8.4) adds a "plan critic" and measures whether it improves results. That is the right way to add an agent: as a hypothesis you test.
+**Why there is no separate architecture agent.** It would read the same files as the planner and produce an overlapping opinion, doubling calls. Architecture concerns become a required section of the planner's output (risks, affected modules, compatibility). An optional later experiment (O4) adds a "plan critic" and measures whether it improves results. That is the right way to add an agent: as a hypothesis you test.
 
-**Agent-to-agent communication.** Agents do not chat with each other. They communicate through typed artifacts on shared state (plan, patches, test results, review issues). Each artifact is validated with Pydantic, attributed to its producer and checkpointed. This is the "blackboard" pattern. It is less flashy than free conversation, but you can test, secure and audit it. Guide G01 compares it with message passing, handoffs and A2A.
+**Agent-to-agent communication.** Agents do not chat with each other. They communicate through typed artifacts on shared state (plan, patches, test results, review issues). Each artifact is validated with Pydantic, attributed to its producer and checkpointed. This is the "blackboard" pattern. It is less flashy than free conversation, but you can test, secure and audit it. The archived guide G01 compares it with message passing, handoffs and A2A.
 
 ## 4. v1 scope
 
-**In v1 (Phases 0 to 7):**
+**In v1 (Stages 1 to 7; Stage 8 adds the LangGraph comparison):**
 
 - CLI: `run`, `resume`, `approve`, `eval`
-- Model layer: fake, replay and OpenAI-compatible clients; Gemini, Groq and OpenRouter by configuration; budgets, rate limits, retries
-- Read-only workspace tools served by our own MCP server, with server-side path jailing and client-side capability policy
-- LangGraph workflow: planner, parallel implementers, sandboxed tests, reviewer, revision loop, two approval gates, report
-- SQLite checkpointing, crash recovery, idempotent side effects
-- Structured logs, hash-chained audit log, per-node token accounting
-- Golden evaluation set with hidden tests, a single-agent baseline, and a red-team suite
+- Model layer: fake, replay and one OpenAI-compatible provider; budgets, retries
+- Read-only workspace tools with a path check and a default-deny capability policy
+- Hand-written coordinator: single-agent baseline first, then planner, parallel implementers, sandboxed tests, reviewer, revision loop, two approval gates, report
+- SQLite journal, crash recovery, idempotent side effects
+- Correlated event log and token accounting
+- Golden evaluation set with hidden tests, a comparison with the baseline, and injection tests
 
-**Out of v1 (see `10-postponed-topics.md`):** real GitHub access, web UI, HTTP API and multi-user auth, long-term memory and vector stores, A2A protocol, hosted tracing, CI pipelines, deployment, local models.
+**Out of v1 (see `10-postponed-topics.md` and the optional extensions in `07-backlog.md`):** a second provider, our own MCP server, a hash-chained audit log, real GitHub access, web UI, HTTP API and multi-user auth, long-term memory and vector stores, A2A protocol, hosted tracing, CI pipelines, deployment, local models.
 
 ## 5. Success definition
 

@@ -1,5 +1,7 @@
 # G06: Persistence, human-in-the-loop and recovery
 
+> **Archived 2026-12-29.** Reference only; the current plan is in `docs/06-roadmap.md`. See `docs/archive/README.md`.
+
 This guide covers how a run survives crashes and pauses, how human approval works without opening security holes, and how failures end in a clean, resumable state.
 
 As of 2026-12-23 (LangGraph 1.3.6, langgraph-checkpoint-sqlite 3.2.0). Status: planned. Related tasks: T5.1-T5.3. See also: G04, `03` section 4.

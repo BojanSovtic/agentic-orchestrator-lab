@@ -1,5 +1,7 @@
 # G01: Orchestration principles
 
+> **Archived 2026-12-29.** Reference only; the current plan is in `docs/06-roadmap.md`. See `docs/archive/README.md`.
+
 This guide covers what orchestration actually is, who should own control flow, and why a bounded workflow beats an autonomous swarm for most real systems. It is framework-neutral; later guides map these ideas onto LangGraph.
 
 As of 2026-12-23. Status: planned. Related tasks: Phase 0 review. See also: G04 (the LangGraph mapping).
@@ -114,17 +116,26 @@ The whole coordinator, as a preview of T3.3, is a plain function:
 
 ```python
 def route_after_review(state: OrchestratorState, budget: BudgetSnapshot) -> str:
-    if budget.exhausted:
-        return "report"
     last = state["reviews"][-1]
     if last.verdict == "pass" and state["test_result"].passed:
-        return "approve_apply"
-    if len(state["reviews"]) >= 2 and same_issues(state["reviews"][-1], state["reviews"][-2]):
-        return "report"            # no progress
-    if state["iteration"] >= budget.max_revisions:
+        return "approve_apply"     # first: approval needs no further model call
+    if budget.exhausted:
         return "report"
+    if no_progress(state["attempts"]):
+        return "report"
+    if state["iteration"] >= budget.max_revisions:
+        return "report"            # the hard bound
     return "dispatch"
+
+def no_progress(attempts: list[Attempt]) -> bool:
+    if len(attempts) < 2:
+        return False
+    prev, last = attempts[-2:]
+    return last.patch_sha256 == prev.patch_sha256 or (
+        last.failing_tests == prev.failing_tests and last.issue_keys == prev.issue_keys)
 ```
+
+*Corrected 2026-12-29 (ADR-011).* The first version checked the budget first, which discarded a passing change that used the last call. It also compared the reviewer's issue texts, so a reworded issue looked like progress.
 
 This is the entire "intelligence" of the coordinator, and that is the point. It is readable, testable in a table, and cannot be persuaded.
 

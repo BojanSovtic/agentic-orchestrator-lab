@@ -1,78 +1,75 @@
 # 06: Learning roadmap
 
-This document covers phases, pacing, cut lines, and how to pause without losing direction.
+This document covers the stages, the shape of a session, stopping points, and how to pause.
 
-As of 2026-12-23.
+As of 2026-12-29. Replaces the first roadmap, archived in `archive/06-roadmap-v1.md` (see ADR-008 to ADR-010).
 
-## 1. Pacing model
+## 1. Pacing
 
-- **Budget:** about 2 hours a week on average. One **session** is 1.5 to 2.5 hours. The plan assumes about one session a week.
-- **One objective per session.** Every session ends with green tests and an updated `progress.md`, so you can stop at any point.
-- **Skipping weeks is normal.** Nothing in the plan depends on a calendar. A two-week pause costs one 15-minute resume (section 5).
-- **Spaced review.** Every phase ends with a short review session (about 1 hour): answer the guide's review questions from memory, re-explain the architecture diagram aloud, update the threat model status, and practise 3 interview questions. Every third phase review also revisits the questions from two phases earlier.
-- **Live API work is rare.** Most sessions need no API key at all.
+- **Budget:** about 2 hours a week, sometimes less. It is a budget, not a quota.
+- **The limit is review, not typing.** Claude implements. A session adds at most about 150 lines of non-test code, so that the owner can read and understand it.
+- **Every session ends with passing tests and a clear next step.** Pausing costs nothing.
+- **Low-energy week:** do only the recap or read one learning document. A session can be split over several weeks.
 
-## 2. Phases
+## 2. A typical session
 
-Session counts are estimates for someone new to Python. Faster is fine; slower is fine.
+| Step | Time | What happens |
+| --- | --- | --- |
+| Recap | 10 min | Where we are, and one question from last time |
+| Decide | 15 min | The problem and one real design choice |
+| Build | | Claude implements and tests |
+| Review | 60 min | The owner reads the learning document beside the code and asks questions |
+| Predict and break | 25 min | The owner predicts a test result; then a control is removed to see what fails |
+| Close | 10 min | Progress and open questions are recorded |
 
-| Phase | Objective | Tasks | Sessions | Guide | Cumulative |
-| --- | --- | --- | --- | --- | --- |
-| 0 | Environment and skeleton; read the core docs | T0.1-T0.2 | 2 | G01 | 2 |
-| 1 | Model layer: contracts, fake model, budgets, one real provider, a second provider | T1.1-T1.5 + review | 5 | G02 | 7 |
-| 2 | Tools and permissions: path jail, capability policy, tool loop, then MCP server and client | T2.1-T2.4 + review | 5 | G03 | 12 |
-| 3 | Orchestration: state, planner, coordinator, parallel implementers, report | T3.1-T3.5 + review | 6 | G04 | 18 |
-| | **Milestone v0.1: walking skeleton.** The full workflow runs with fakes; no code execution yet | | | | |
-| 4 | Sandboxed execution: patch validator, Docker runner, tests in the graph | T4.1-T4.3 + review | 4 | G05 | 22 |
-| 5 | Persistence, human approval, recovery | T5.1-T5.3 + review | 4 | G06 | 26 |
-| | **Milestone v0.2: safe, resumable orchestrator.** Live run on one task; crash and resume | | | | |
-| 6 | Observability and evaluation: logs, audit chain, golden set, baseline | T6.1-T6.3 + review | 4 | G07 | 30 |
-| 7 | Security hardening and red team | T7.1-T7.3 + review | 3 | G08 | 33 |
-| | **Milestone v1.0: evaluated and red-teamed** | | | | |
-| 8 | Optional extensions: pick at most one at a time | T8.x | 2-4 each | | |
+## 3. Learning levels
 
-At one session a week, v0.1 arrives after about 4 months, v0.2 after about 6, and v1.0 after about 8. Each milestone is a complete, presentable stopping point.
-
-## 3. Cut lines (if time gets short)
-
-| If you stop after | You can credibly show |
+| Level | Meaning |
 | --- | --- |
-| Phase 2 | A provider-agnostic model layer with budgets and retries; a least-privilege MCP tool server with attack tests. Already a strong, discussable security artefact |
-| v0.1 (Phase 3) | Real multi-agent orchestration: typed contracts, deterministic coordinator, parallel fan-out, revision loop, all deterministic in tests |
-| v0.2 (Phase 5) | Production-relevant reliability: sandboxed execution, durable checkpoints, human approval with idempotency, quota-exhaustion recovery |
-| v1.0 (Phase 7) | Evaluation evidence, a baseline comparison and a red-team report: the full story |
+| **Own** | Can explain it, its alternatives and how it fails, in their own words |
+| **Follow** | Can follow it with the document open |
+| **Skim** | Knows what it is for |
 
-**Minimum valuable path** (about 13 sessions, if you want a faster result first): T0.1, T0.2, T1.1, T1.2, T1.3, T2.1, T2.2, T2.3, T3.1, T3.2, T3.3, T3.5, plus one review. This gives a fake-model orchestrator with policy-checked, in-process tools (no MCP, no parallelism, no live calls yet). Then continue with T1.4, T2.4, T3.4 and onward.
+At most three parts per session are marked Own. Implementation responsibility is separate: it is Claude's by default.
 
-## 4. What to postpone without guilt
+## 4. Stages
 
-See `10-postponed-topics.md`. Short version: GitHub, web UI, HTTP API, multi-user auth, long-term memory, vector search, A2A, hosted tracing, CI, deployment, local models and a second framework. None of them is needed to understand orchestration, and each can be added later onto a sound core.
+Every stage includes security and reliability work. Only Stage 7 uses a real model.
 
-## 5. Pausing and resuming
+| Stage | Sessions | Built by Claude | Decided together | The owner can explain | What we break |
+| --- | --- | --- | --- | --- | --- |
+| 1. Agent loop | 2 | Loop, two tools, output validation, event log, scripted model | What happens at the turn limit (decided: ADR-014) | Who controls each stop condition | Remove the turn limit |
+| 2. Trust boundaries | 3 | Short threat model, safe file access, default-deny policy, injection tests | What each role may do | Why permissions protect and prompts do not | Remove the policy check and watch the canary leak |
+| 3. Reliable calls and side effects | 4 | Timeouts, cancellation, retries, shared budget, idempotent write tool | Which failures are safe to retry | Why a timeout does not mean "nothing happened" | Lose a reply after the write succeeded |
+| 4. Coordinator | 3 | Single-agent baseline, then a hand-written coordinator with planner, implementer and reviewer | Whether each role earns its place | How state, transitions and partial failure work | Fail one worker mid-run |
+| 5. Recovery and approval | 4 | SQLite journal, resume, hash-bound single-use approval, idempotent apply | What needs approval, and how long it stays valid | How a run survives a crash without repeating an effect | Crash at each step; change a patch after approval |
+| 6. Untrusted code | 2 | Patch validator, locked-down Docker runner | Which files a patch may never touch | What a sandbox does and does not protect | Forge a passing test result |
+| 7. Evidence | 3 | Traces, replay, repeated evaluation on unseen tasks, one provider adapter | What "good" means, and which metrics count | What the results prove, and what they do not | Change a prompt and watch replay fail |
+| 8. LangGraph | 2 | A port of the coordinator, run against the same behaviour tests | When we would choose the framework | What it replaces, and what stays our job | Interrupt and resume in both versions |
 
-### At the end of every session (5 minutes)
+Total: 23 sessions. At one a week that is about six months; longer with breaks is fine.
 
-Update `docs/progress.md`:
+### A stage is complete when
 
-- **Done:** task ID and one line.
-- **Where I stopped:** file and function, if mid-task.
-- **Next step:** the very next concrete action.
-- **Open questions:** things you didn't understand yet.
+- its tests pass, and the key ones fail when their control is removed;
+- its learning documents match the code;
+- the owner and Claude have talked through the Own items.
 
-Commit (locally) with a message naming the task.
+Wrong or partial answers never block progress. The topic is noted in `progress.md` and revisited later.
 
-### Resuming after a pause (15 minutes)
+## 5. Good stopping points
+
+| After | What exists |
+| --- | --- |
+| Stage 3 | A tested agent loop with real permissions, attack tests, and safe retries and side effects |
+| Stage 5 | A hand-written coordinator that survives crashes and needs human approval |
+| Stage 7 | Sandboxed execution and an honest comparison with a single agent |
+
+## 6. Resuming after a pause
 
 1. Read `progress.md`.
-2. Run `uv run pytest` (green confirms the environment still works).
-3. Re-read the current task in `07-backlog.md` and the "Concepts" section of its guide.
-4. Answer two review questions from the previous guide without looking.
-5. Start the next step.
+2. Run the default tests. Green confirms that the environment still works.
+3. Re-read the latest learning document.
+4. Start the next step.
 
-### If a pause becomes months
-
-Before resuming, re-verify provider quotas (`03`) and library versions (`02`); both change. Expect to update the cassettes if prompts or models changed.
-
-## 6. Balance with the rest of life
-
-This project competes with your job search, health, exercise and personal time. It should lose that competition when necessary. If a week is busy, skip it. If a phase drags, use the cut lines. The only commitment is to leave the repository in a green state with a note on what's next.
+After a pause of months, re-check provider quotas (`03`) and library versions (`02`) before the stages that use them.

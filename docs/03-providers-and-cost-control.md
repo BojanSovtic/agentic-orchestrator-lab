@@ -2,7 +2,7 @@
 
 This document covers which inference providers to use, how to stay at $0, and how the system behaves when every quota is exhausted.
 
-As of 2026-12-23. Quotas change often (Groq cut its free plan on 2026-12-14). Re-check the official pages before Phase 1 and at every phase review.
+As of 2026-12-23, with stage references updated 2026-12-29. **Not needed before Stage 7.** Quotas change often (Groq cut its free plan on 2026-12-14): re-check the official pages before S7.2. The plan now has one provider adapter; a second provider and fallback are optional (O7).
 
 ## 1. Libraries are free; inference is not
 
@@ -95,7 +95,7 @@ tpm = 8000
 | Per-call input soft cap | Context packing | Files truncated or summarized; implementers receive only their subtask's files |
 | Daily live-call cap | SQLite usage ledger | Refuses live calls past your own daily limit |
 | Client-side rate limiter | Per provider (RPM and TPM token bucket) | Waits instead of hitting 429 |
-| Retries | `GuardedModel` only | 429 and 5xx only, honouring `Retry-After`, exponential backoff with jitter, max 2. Each retry counts against the budget. LangGraph node retries are not used for model errors, so retries never multiply |
+| Retries | `GuardedModel` only | 429 and 5xx only, honouring `Retry-After`, exponential backoff with jitter, max 2. Each retry counts against the budget. No other layer retries model errors, so retries never multiply |
 | Loop detection | Tool loop | Same tool with same arguments twice -> stop that agent turn |
 | Revision limit and "no progress" stop | Coordinator | See architecture section 2 |
 | Response cache | `ReplayModel` and recordings | Re-running the same task in development costs nothing |
@@ -106,12 +106,12 @@ tpm = 8000
 
 When every configured provider is exhausted, the run must:
 
-1. Checkpoint (automatic at super-step boundaries).
+1. Keep its progress in the journal (Stage 5).
 2. Stop with status `paused_quota`, not crash.
 3. Write a partial report: what completed, what is missing, how to resume.
-4. Resume tomorrow with `orchestrator resume <run_id>`, continuing from the last completed node.
+4. Resume tomorrow with `orchestrator resume <run_id>`, continuing from the last completed step.
 
-This is tested with fakes that raise `QuotaExhausted` at a chosen call (T5.3).
+This is tested with fakes that raise `QuotaExhausted` at a chosen call (S5.2).
 
 ### Prompt-prefix stability (provider-side caching)
 
@@ -128,7 +128,7 @@ Interview-relevant cost reasoning. Earlier research assumed 20 runs a month, 7 c
 
 Reasoning models bill thinking tokens as output, so real costs can be 2-3 times higher. The engineering lesson: in agent systems, **calls multiply** (agents x tool turns x revisions x retries). Budget architecture matters more than per-token price.
 
-## 6. Account safeguards (do once, in T1.4)
+## 6. Account safeguards (do once, in S7.2)
 
 - Separate Google Cloud project for this lab; never link billing.
 - Groq: stay on the Free plan.

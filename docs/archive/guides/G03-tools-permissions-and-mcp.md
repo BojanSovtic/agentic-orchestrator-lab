@@ -1,5 +1,7 @@
 # G03: Tools, permissions and MCP
 
+> **Archived 2026-12-29.** Reference only; the current plan is in `docs/06-roadmap.md`. See `docs/archive/README.md`.
+
 This guide treats tools as capabilities. It covers how to stop an agent from escaping its workspace, how a default-deny policy works, how a tool loop terminates, and how MCP adds a process boundary with server-side enforcement.
 
 As of 2026-12-23. Status: planned. Related tasks: T2.1-T2.4. See also: `04-security-and-threat-model.md` (T1-T4, T13, T15), G08.
@@ -33,10 +35,10 @@ Our tools are `list_files`, `read_file` and `search`, all read-only and scoped t
 
 **Right:**
 
-1. Reject before resolving: absolute paths, drive letters (`C:`), UNC (`\\server`), device and long-path prefixes (`\\?\`, `\\.\`), NUL bytes, and empty paths.
-2. Join with the root and `resolve(strict=True)`. This follows symlinks and junctions, normalises `..`, and fails if the path doesn't exist.
-3. Require `resolved.is_relative_to(root.resolve())`.
-4. Additionally reject if any component is a symlink or reparse point (defense in depth: a symlink might point inside today and be swapped later; also, the workspace copy shouldn't contain links at all).
+1. Reject before resolving: absolute paths, drive letters (`C:`), alternate data streams (`file:stream`), UNC (`\\server`), device and long-path prefixes (`\\?\`, `\\.\`), `..` segments, trailing dots and spaces, NUL bytes, and empty paths.
+2. Join with the root one component at a time, and reject any component that is a symlink or junction (defense in depth: a link might point inside today and be swapped later; also, the workspace copy shouldn't contain links at all). This must come before `resolve()`, which follows links.
+3. `resolve(strict=True)`, which fails if the path doesn't exist.
+4. Require `resolved.is_relative_to(root.resolve())`.
 
 **Windows notes:** paths are case-insensitive; both `\` and `/` are separators; junctions behave like directory symlinks; trailing dots and spaces are stripped by the OS (`secret.txt.` opens `secret.txt`). The test corpus covers these.
 
@@ -121,7 +123,7 @@ T2.1 path jail and workspace copy; T2.2 policy; T2.3 tool loop (in-process tools
 ## Code examples
 
 ```python
-# planned: tools/workspace.py (the [YOU] part, shown as a target shape)
+# planned: tools/workspace.py
 from pathlib import Path, PureWindowsPath
 
 class PathDenied(Exception): ...
@@ -129,20 +131,28 @@ class PathDenied(Exception): ...
 def resolve_in_workspace(root: Path, user_path: str) -> Path:
     if not user_path or "\x00" in user_path:
         raise PathDenied("empty or NUL")
-    pure = PureWindowsPath(user_path)
-    if pure.is_absolute() or pure.drive or user_path.startswith(("\\\\", "//")):
-        raise PathDenied("absolute, drive or UNC path")
-    root_resolved = root.resolve(strict=True)
-    candidate = (root_resolved / user_path).resolve(strict=True)
-    if not candidate.is_relative_to(root_resolved):
-        raise PathDenied("outside workspace")
-    for parent in [candidate, *candidate.parents]:
-        if parent == root_resolved:
-            break
-        if parent.is_symlink() or parent.is_junction():   # is_junction: Python 3.12+
+    if ":" in user_path:
+        raise PathDenied("drive letter or alternate data stream")
+    pure = PureWindowsPath(user_path)                       # understands both / and \
+    if pure.anchor:
+        raise PathDenied("absolute, UNC or device path")
+    if any(part == ".." or part != part.rstrip(" .") for part in pure.parts):
+        raise PathDenied("parent segment, or trailing dot or space")
+    current = root_resolved = root.resolve(strict=True)
+    for part in pure.parts:                                 # before resolve(), which follows links
+        current = current / part
+        if current.is_symlink() or current.is_junction():   # is_junction: Python 3.12+
             raise PathDenied("link inside workspace")
-    return candidate
+    try:
+        resolved = current.resolve(strict=True)
+    except OSError as exc:
+        raise PathDenied("not found") from exc
+    if not resolved.is_relative_to(root_resolved):
+        raise PathDenied("outside workspace")
+    return resolved
 ```
+
+*Corrected 2026-12-29 (ADR-012).* The first version looked for links after `resolve()`, which had already followed them, so a link inside the workspace was accepted. It also accepted NTFS alternate data streams (`file.txt:hidden`).
 
 ```python
 # planned: tools/untrusted.py

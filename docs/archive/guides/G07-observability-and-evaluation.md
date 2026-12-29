@@ -1,5 +1,7 @@
 # G07: Observability and evaluation
 
+> **Archived 2026-12-29.** Reference only; the current plan is in `docs/06-roadmap.md`. See `docs/archive/README.md`.
+
 This guide covers how to see what a non-deterministic system did, prove the record wasn't altered, and measure whether the system (and each agent) is any good.
 
 As of 2026-12-23. Status: planned. Related tasks: T6.1-T6.3. See also: `05-testing-and-evaluation.md`.

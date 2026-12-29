@@ -1,5 +1,7 @@
 # G05: Sandboxed execution of untrusted code
 
+> **Archived 2026-12-29.** Reference only; the current plan is in `docs/06-roadmap.md`. See `docs/archive/README.md`.
+
 This guide covers how to run code that a model wrote without trusting it. It explains patch validation, scratch copies, container isolation flags and their limits, and why the test runner is deterministic code.
 
 As of 2026-12-23. Status: planned. Related tasks: T4.1-T4.3. See also: `04-security-and-threat-model.md` (T5, T6), G08.
@@ -142,11 +144,11 @@ ENTRYPOINT ["python", "-m", "pytest", "-p", "no:cacheprovider", "-q"]
 - Mounting the workspace (or the project root) read-write.
 - Forgetting that `conftest.py` runs at collection, before any test.
 - Relying on the CLI timeout to stop the container.
-- Trusting the exit code alone: parse the summary and handle "no tests collected".
+- Trusting the test result as proof. The patched code runs inside the pytest process, so it can print a passing summary and exit with code 0 before any assertion runs. Parsing the output helps with mistakes, not with a hostile patch. *Corrected 2026-12-29 (ADR-013).*
 
 ## Security considerations
 
-Threats T5 (code execution), T6 (test tampering) and T7 (secrets in output). The sandbox output can itself contain injected text aimed at the reviewer, so it is truncated, scanned and wrapped as untrusted.
+Threats T5 (code execution), T6 (test tampering) and T7 (secrets in output). The sandbox output can itself contain injected text aimed at the reviewer, so it is truncated, scanned and wrapped as untrusted. The result itself (`passed`) is also untrusted: it can stop a run or start a revision, but it can never authorize applying a patch.
 
 ## Testing requirements
 

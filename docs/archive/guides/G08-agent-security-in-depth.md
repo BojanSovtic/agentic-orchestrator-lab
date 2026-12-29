@@ -1,5 +1,7 @@
 # G08: Agent security in depth
 
+> **Archived 2026-12-29.** Reference only; the current plan is in `docs/06-roadmap.md`. See `docs/archive/README.md`.
+
 This guide covers prompt injection from first principles, how to attack your own system in a controlled way, and how to turn each attack into a permanent test. Read sections 1-3 before Phase 2; the rest in Phase 7.
 
 As of 2026-12-23. Status: planned. Related tasks: T7.1-T7.3 (plus every security test in earlier phases). See also: `04-security-and-threat-model.md`, G03, G05, G06.
