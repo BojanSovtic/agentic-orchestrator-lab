@@ -1,10 +1,10 @@
 # Documentation index
 
-As of 2026-12-29. Planning is complete; implementation has not started.
+As of 2026-12-29. Planning is complete; S1.1 is implemented.
 
 ## What to read
 
-**Every session:** [progress.md](progress.md), then the current item in [07-backlog.md](07-backlog.md), then the newest document in `learning/` once the first one exists.
+**Every session:** [progress.md](progress.md), then the current item in [07-backlog.md](07-backlog.md), then the newest document in `learning/`.
 
 Everything else is reference. Read it when a session points to it.
 
@@ -25,7 +25,7 @@ Everything else is reference. Read it when a session points to it.
 | [10-postponed-topics.md](10-postponed-topics.md) | What to ignore for now, and when to revisit |
 | [CONVENTIONS.md](CONVENTIONS.md) | Document types and the learning document format |
 
-`learning/` is created in S1.1. Each document explains one feature that already works.
+`learning/` holds one document per feature that already works. The first is [01: the agent loop](learning/01-agent-loop.md).
 
 `archive/` holds the first plan, the old prompts and the guides G01 to G08. You don't need to read it. See [archive/README.md](archive/README.md).
 

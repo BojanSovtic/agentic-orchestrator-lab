@@ -14,7 +14,7 @@ The output is an auditable report of decisions, changes, tests and unresolved is
 
 It is deliberately **not** an autonomous coding agent loose on real repositories. The point is to learn how orchestration, permissions, sandboxing, recovery, evaluation and cost control work, and why each one is needed.
 
-> Status: **planning revised, implementation not started** (as of 2026-12-29). Start at [docs/progress.md](docs/progress.md).
+> Status: **Stage 1 in progress: the agent loop works with a fake model** (as of 2026-12-29). The system described above is the goal, not the current state. Start at [docs/progress.md](docs/progress.md).
 
 ## What this project is and is not
 
@@ -44,4 +44,9 @@ Quick links:
 
 ## Quick start
 
-Not available yet: session S1.1 creates the Python project. See [docs/setup.md](docs/setup.md) for the planned commands.
+There is no application to run yet, only the tests. With uv installed ([docs/setup.md](docs/setup.md)):
+
+```powershell
+uv sync
+uv run pytest
+```

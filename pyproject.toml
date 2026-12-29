@@ -1,0 +1,20 @@
+[project]
+name = "orchestrator-lab"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest", "ruff", "pyright"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+src = ["src"]
+extend-exclude = ["*.md"]  # ruff also formats code blocks in Markdown
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "strict"

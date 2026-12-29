@@ -2,7 +2,7 @@
 
 Testing answers "does the code do what I designed?" Evaluation answers "does the system produce good results, and are the agents worth their cost?" They need different tools.
 
-As of 2026-12-29. Status: planned; no tests exist yet.
+As of 2026-12-29. Status: planned, except the unit tests for the agent loop (S1.1).
 
 ## 1. Principles
 

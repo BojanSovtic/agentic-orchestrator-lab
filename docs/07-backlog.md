@@ -12,15 +12,15 @@ IDs start with `S` so that they are not confused with threat IDs (`T1` to `T17`)
 
 ## Stage 1: Agent loop
 
-### S1.1 The loop `todo`
-- **Build:** minimal project setup (pytest, ruff, pyright), a `ScriptedModel`, the loop (about 60 lines), five tests, `docs/learning/01-agent-loop.md`.
+### S1.1 The loop `done`
+- **Build:** minimal project setup (pytest, ruff, pyright), a `ScriptedModel`, the loop (about 60 lines) with a minimal in-memory event log, the five tests below plus one for a model error, `docs/learning/01-agent-loop.md`.
 - **Already decided (ADR-014):** turn-limit exhaustion returns a typed `stopped` result. An unknown tool returns an error to the model and executes nothing.
 - **Tests:** a direct final answer is returned; a tool result reaches the next model call; an unknown tool runs nothing; a tool that raises does not crash the loop; a model that never finishes is stopped.
 - **Own:** who controls each stop condition; why an unknown tool is an error message and not a crash.
 - **Break:** remove the turn limit.
 
 ### S1.2 Output validation and event log `todo`
-- **Build:** Pydantic validation of model output with one repair attempt, a second tool, an event for each step.
+- **Build:** Pydantic validation of model output with one repair attempt, a second tool, a review of what the event log from S1.1 records.
 - **Decide:** what the event log must never contain.
 - **Own:** why model output is validated like user input.
 

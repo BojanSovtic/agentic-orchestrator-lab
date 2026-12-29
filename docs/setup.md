@@ -1,8 +1,8 @@
 # Setup
 
-This document covers the planned environment. Session S1.1 turns it into a working project.
+Sections 1 and 2 work today. Docker and environment variables are planned for later stages.
 
-As of 2026-12-29. Machine state: Windows 10, Python 3.12.10 (used by another project), **uv not installed**, Docker Desktop 29.7.2, Node 22, git.
+As of 2026-12-29. Machine state: Windows 10, Python 3.12.10 (used by another project), uv 0.14.0 with its own Python 3.13.18, Docker Desktop 29.7.2, Node 22, git.
 
 ## 1. Install uv (once)
 
@@ -28,21 +28,11 @@ cd <path to this repository>
 uv sync                 # creates .venv and installs locked dependencies
 uv run pytest           # default tests: no network, no Docker, no keys
 uv run ruff check
+uv run ruff format --check
 uv run pyright
 ```
 
-Planned `pyproject.toml` for S1.1. It has no runtime dependencies. Later stages add them one at a time (`02-technology-selection.md` section 3).
-
-```toml
-[project]
-name = "orchestrator-lab"
-version = "0.1.0"
-requires-python = ">=3.13,<3.14"
-dependencies = []
-
-[dependency-groups]
-dev = ["pytest", "ruff", "pyright"]
-```
+The configuration is in `pyproject.toml`. There are no runtime dependencies yet. Later stages add them one at a time (`02-technology-selection.md` section 3). `uv.lock` pins the exact versions of the development tools.
 
 The pytest markers `sandbox` (Stage 6) and `live` (Stage 7) are added when first needed, and are excluded by default.
 
